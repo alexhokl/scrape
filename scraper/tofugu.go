@@ -169,26 +169,26 @@ func parseTofuguArticle(e *colly.HTMLElement) string {
 			case "p":
 				builder.WriteString(removeExtraSpaces(child.Text))
 				builder.WriteString("\n\n")
-		case "ul":
-			if child.DOM.HasClass("example-sentence") {
-				builder.WriteString(parseExampleList(child))
-				break
-			}
+			case "ul":
+				if child.DOM.HasClass("example-sentence") {
+					builder.WriteString(parseExampleList(child))
+					break
+				}
 
-			// assume it is table of contents
-			builder.WriteString(parseTableOfContents(child))
+				// assume it is table of contents
+				builder.WriteString(parseTableOfContents(child))
 
-		case "div":
-			if child.DOM.HasClass("article-audio-sentence") {
-				builder.WriteString(parseAudioSentenceList(child))
-			}
+			case "div":
+				if child.DOM.HasClass("article-audio-sentence") {
+					builder.WriteString(parseAudioSentenceList(child))
+				}
 
-		case "dl":
-			if child.DOM.HasClass("highlight-right") || child.DOM.HasClass("highlight-left") {
-				builder.WriteString(parseTofuguDefinitionList(child))
-			}
+			case "dl":
+				if child.DOM.HasClass("highlight-right") || child.DOM.HasClass("highlight-left") {
+					builder.WriteString(parseTofuguDefinitionList(child))
+				}
 
-		case "ol":
+			case "ol":
 				child.ForEach("li", func(index int, li *colly.HTMLElement) {
 					fmt.Fprintf(&builder, "%d. ", index+1)
 					builder.WriteString(trimSpacesAndLineBreaks(li.Text))
