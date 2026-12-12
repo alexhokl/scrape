@@ -7,7 +7,7 @@ require (
 	github.com/alexhokl/helper v0.0.89
 	github.com/gocolly/colly v1.2.0
 	github.com/spf13/cobra v1.9.1
-	golang.org/x/net v0.39.0
+	golang.org/x/net v0.65.0
 )
 
 require (
@@ -35,8 +35,8 @@ require (
 	github.com/temoto/robotstxt v1.1.2 // indirect
 	go.uber.org/atomic v1.9.0 // indirect
 	go.uber.org/multierr v1.9.0 // indirect
-	golang.org/x/sys v0.32.0 // indirect
-	golang.org/x/text v0.24.0 // indirect
+	golang.org/x/sys v0.51.0 // indirect
+	golang.org/x/text v0.45.0 // indirect
 	google.golang.org/appengine v1.6.8 // indirect
 	google.golang.org/protobuf v1.36.6 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
