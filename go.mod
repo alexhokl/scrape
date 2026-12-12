@@ -4,7 +4,7 @@ go 1.27.5
 
 require (
 	github.com/PuerkitoBio/goquery v1.10.3
-	github.com/alexhokl/helper v0.0.102
+	github.com/alexhokl/helper v0.0.103
 	github.com/gocolly/colly v1.2.0
 	github.com/spf13/cobra v1.9.1
 	golang.org/x/net v0.65.0
