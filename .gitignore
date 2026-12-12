@@ -25,3 +25,6 @@ go.work.sum
 .env
 
 coverage.html
+
+# Test and benchmark artefacts (Taskfile)
+benchmarks/
