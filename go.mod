@@ -4,7 +4,7 @@ go 1.27.5
 
 require (
 	github.com/PuerkitoBio/goquery v1.10.3
-	github.com/alexhokl/helper v0.0.89
+	github.com/alexhokl/helper v0.0.102
 	github.com/gocolly/colly v1.2.0
 	github.com/spf13/cobra v1.9.1
 	golang.org/x/net v0.65.0
@@ -27,7 +27,7 @@ require (
 	github.com/sagikazarmark/locafero v0.7.0 // indirect
 	github.com/saintfish/chardet v0.0.0-20230101081208-5e3ef4b5456d // indirect
 	github.com/sourcegraph/conc v0.3.0 // indirect
-	github.com/spf13/afero v1.12.0 // indirect
+	github.com/spf13/afero v1.15.0 // indirect
 	github.com/spf13/cast v1.7.1 // indirect
 	github.com/spf13/pflag v1.0.6 // indirect
 	github.com/spf13/viper v1.20.1 // indirect
@@ -38,7 +38,7 @@ require (
 	golang.org/x/sys v0.51.0 // indirect
 	golang.org/x/text v0.45.0 // indirect
 	google.golang.org/appengine v1.6.8 // indirect
-	google.golang.org/protobuf v1.36.6 // indirect
+	google.golang.org/protobuf v1.36.12 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 )
 
