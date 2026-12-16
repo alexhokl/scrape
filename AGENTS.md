@@ -79,7 +79,6 @@ task coverage-html
 
 # Lint (requires golangci-lint)
 task lint
-# or: golangci-lint run
 
 # Security check (requires gosec)
 task sec
