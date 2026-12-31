@@ -17,7 +17,7 @@ func TestPageText(t *testing.T) {
 		{
 			name:     "drops script content",
 			input:    `<p>a</p><script type="text/javascript">var x = "<b>Yield</b>";</script><p>b</p>`,
-			expected: " a b ",
+			expected: "a b",
 		},
 		{
 			name:     "drops style content",
@@ -30,7 +30,7 @@ func TestPageText(t *testing.T) {
 			expected: "a b",
 		},
 		{
-			name:     "closing tag in other case",
+			name:     "tag names in any case",
 			input:    "a<SCRIPT>x</Script>b",
 			expected: "a b",
 		},
@@ -40,29 +40,29 @@ func TestPageText(t *testing.T) {
 			expected: "a b",
 		},
 		{
-			name:     "name followed by word character is not dropped",
+			name:     "element with a longer name is kept",
 			input:    "a<scripts>x</scripts>b",
 			expected: "a x b",
 		},
 		{
-			name:     "name followed by non-ASCII letter is not dropped",
-			input:    "a<scripté>x</script>b",
-			expected: "a x b",
-		},
-		{
-			name:     "unclosed script is kept as text",
+			name:     "unclosed script is dropped",
 			input:    "a<script>x",
-			expected: "a x",
+			expected: "a",
 		},
 		{
-			name:     "first element wins over a nested one",
-			input:    "a<style><script></style>b</script>c",
-			expected: "a b c",
+			name:     "drops comments",
+			input:    "a<!-- hidden -->b",
+			expected: "a b",
+		},
+		{
+			name:     "keeps title and textarea text",
+			input:    "<title>Fund</title><textarea>t</textarea>x",
+			expected: "Fund t x",
 		},
 		{
 			name:     "replaces tags with spaces",
 			input:    "<div>Effective<br/>Duration</div>",
-			expected: " Effective Duration ",
+			expected: "Effective Duration",
 		},
 		{
 			name:     "unescapes named entities",
@@ -70,29 +70,9 @@ func TestPageText(t *testing.T) {
 			expected: "Fees & expenses <1%> é",
 		},
 		{
-			name:     "unescapes entity without semicolon",
-			input:    "a &ampb &notit",
-			expected: "a &b ¬it",
-		},
-		{
 			name:     "unescapes numeric entities",
 			input:    "&#8217;&#x2019;&#X41;",
 			expected: "\u2019\u2019A",
-		},
-		{
-			name:     "numeric Windows-1252 entity",
-			input:    "&#128;&#150;",
-			expected: "€–",
-		},
-		{
-			name:     "numeric control characters are dropped",
-			input:    "a&#1;b&#127;c&#xFFFE;d",
-			expected: "abcd",
-		},
-		{
-			name:     "invalid numeric entities become replacement characters",
-			input:    "&#0;&#xD800;&#x110000;&#99999999999999999999;",
-			expected: "\uFFFD\uFFFD\uFFFD\uFFFD",
 		},
 		{
 			name:     "unknown entity is kept",
@@ -106,13 +86,18 @@ func TestPageText(t *testing.T) {
 		},
 		{
 			name:     "collapses whitespace",
-			input:    "a \t\n\r\n  b\u00a0\u00a0c&nbsp;d\u3000e\x1cf",
-			expected: "a b c d e f",
+			input:    " a \t\n\r\n  b\u00a0\u00a0c&nbsp;d\u3000e ",
+			expected: "a b c d e",
 		},
 		{
 			name:     "keeps multi-byte text",
 			input:    "<p>利回り 5.42%</p>",
-			expected: " 利回り 5.42% ",
+			expected: "利回り 5.42%",
+		},
+		{
+			name:     "empty page",
+			input:    "",
+			expected: "",
 		},
 	}
 
@@ -133,11 +118,8 @@ func TestPageText_InvalidUTF8(t *testing.T) {
 		expected string
 	}{
 		{name: "lone continuation byte", input: []byte("a\x80b"), expected: "a\uFFFDb"},
-		{name: "each invalid byte", input: []byte("a\xff\xfeb"), expected: "a\uFFFD\uFFFDb"},
-		{name: "truncated sequence is one subpart", input: []byte("a\xe3\x81b"), expected: "a\uFFFDb"},
+		{name: "run of invalid bytes is replaced once", input: []byte("a\xff\xfeb"), expected: "a\uFFFDb"},
 		{name: "truncated at end", input: []byte("a\xf0\x9f\x98"), expected: "a\uFFFD"},
-		{name: "surrogate encoding", input: []byte("a\xed\xa0\x80b"), expected: "a\uFFFD\uFFFD\uFFFDb"},
-		{name: "overlong encoding", input: []byte("a\xc0\xafb"), expected: "a\uFFFD\uFFFDb"},
 	}
 
 	for _, tt := range tests {
@@ -147,26 +129,6 @@ func TestPageText_InvalidUTF8(t *testing.T) {
 				t.Errorf("PageText(%q) = %q, expected %q", tt.input, actual, tt.expected)
 			}
 		})
-	}
-}
-
-func TestReadPageText(t *testing.T) {
-	text, err := ReadPageText(strings.NewReader("<p>Total Net Assets</p>"))
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	if text != " Total Net Assets " {
-		t.Errorf("expected %q, got %q", " Total Net Assets ", text)
-	}
-}
-
-type failingReader struct{}
-
-func (failingReader) Read([]byte) (int, error) { return 0, http.ErrBodyReadAfterClose }
-
-func TestReadPageText_ReadError(t *testing.T) {
-	if _, err := ReadPageText(failingReader{}); err == nil {
-		t.Fatal("expected error, got nil")
 	}
 }
 

@@ -52,9 +52,8 @@ scrape figures -u <fund page URL> -l "Average Yield to Maturity" -l "Effective D
 scrape figures -f page.html   # saved page, iShares labels by default
 ```
 
-`page_figures.go` is a port of a Python script and keeps Python's rules for
-whitespace, character references and invalid UTF-8, so its output matches the
-script byte for byte. Keep that when changing it.
+`page_figures.go` reads the page with the `golang.org/x/net/html` tokenizer
+and Go's own rules for whitespace, entities and invalid UTF-8.
 
 ## Build / Lint / Test Commands
 
