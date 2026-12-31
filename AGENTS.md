@@ -12,7 +12,8 @@ CLI framework and [colly](https://github.com/gocolly/colly) for web scraping.
 
 ```
 main.go              # Entrypoint, calls cmd.Execute()
-cmd/                 # Cobra CLI commands (root, article, links, title, filename)
+cmd/                 # Cobra CLI commands (root, article, links, title, filename,
+                     # announcements, figures)
 scraper/             # Scraper interfaces, implementations, and utilities
   scraper.go         # LinkScraper and ArticleScraper interfaces
   factory.go         # Factory functions to create scrapers by source type
@@ -36,8 +37,24 @@ scraper/             # Scraper interfaces, implementations, and utilities
   jess_frazelle.go, rick_strahl.go, hanselman.go, devblogs.go,
   observation_deck.go, bellingcat.go, bbc_sport.go
                      # siteConfig-based scrapers (ArticleScraper + LinkScraper)
+  hkex.go            # HKEXScraper: announcements of a Hong Kong stock (HKEXnews)
+  page_figures.go    # PageText and FindFigures: text after labels on a fund page
   util.go            # Shared utility functions
 ```
+
+`announcements` and `figures` do not use the `LinkScraper` / `ArticleScraper`
+interfaces or the factory. They call `scraper/hkex.go` and
+`scraper/page_figures.go` directly, with `net/http` instead of colly:
+
+```bash
+scrape announcements --source hkex --code 00823 --from 20220401 --to 20220731 --title "results announcement"
+scrape figures -u <fund page URL> -l "Average Yield to Maturity" -l "Effective Duration"
+scrape figures -f page.html   # saved page, iShares labels by default
+```
+
+`page_figures.go` is a port of a Python script and keeps Python's rules for
+whitespace, character references and invalid UTF-8, so its output matches the
+script byte for byte. Keep that when changing it.
 
 ## Build / Lint / Test Commands
 

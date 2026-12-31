@@ -21,6 +21,7 @@ they are **allowed in plan mode**. Writing output to a file (e.g., `> file.md`) 
 
 1. Identify the `--source` value from the URL (see Source Reference below)
 2. Choose the subcommand: `article`, `links`, `title`, or `filename`
+   (`announcements` and `figures` are separate, see Key Commands)
 3. Execute via Bash tool, capturing stdout
 4. When saving output, use the `filename` subcommand to generate a safe filename first
 
@@ -137,6 +138,31 @@ scrape title --source <source> -u "<url>"
 ```bash
 scrape filename --source <source> -u "<url>"
 ```
+
+### List HKEXnews announcements of a Hong Kong stock
+
+```bash
+scrape announcements --source hkex --code 00823 --from 20220401 --to 20220731 --title "results announcement"
+```
+
+`--code` takes the stock code with or without leading zeros; `--from` and
+`--to` are `yyyymmdd`. `--title` is optional: a title must contain every
+word, in any order and case. Output format: one `<dd/mm/yyyy> <title> <PDF
+url>` per line, newest first. When nothing matches, `No match among <n>
+announcements.` goes to stderr and the exit code is 0.
+
+### Print the figures of a fund page
+
+```bash
+scrape figures -u "<fund page url>" -l "Average Yield to Maturity" -l "Effective Duration"
+scrape figures -f page.html
+```
+
+Give `-u` (fetch the page) or `-f` (a saved page), not both. Each `-l` label
+prints the label and the 90 characters after it, once per distinct snippet;
+a label that is absent prints `<label>: not on the page`. Without `-l`, the
+labels of an iShares fund page are used. These two commands take no article
+`--source`.
 
 ## Common Workflows
 
